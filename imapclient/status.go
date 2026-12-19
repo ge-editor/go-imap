@@ -19,6 +19,7 @@ func statusItems(options *imap.StatusOptions) []string {
 		"APPENDLIMIT":     options.AppendLimit,
 		"DELETED-STORAGE": options.DeletedStorage,
 		"HIGHESTMODSEQ":   options.HighestModSeq,
+		"MAILBOXID":       options.MailboxID,
 	}
 
 	var l []string
@@ -157,6 +158,10 @@ func readStatusAttVal(dec *imapwire.Decoder, data *imap.StatusData) error {
 		var storage int64
 		ok = dec.ExpectNumber64(&storage)
 		data.DeletedStorage = &storage
+	case "MAILBOXID": // RFC 8474 (gemailclient patch)
+		var id string
+		ok = dec.ExpectSpecial('(') && dec.ExpectAtom(&id) && dec.ExpectSpecial(')')
+		data.MailboxID = id
 	case "HIGHESTMODSEQ":
 		ok = dec.ExpectModSeq(&data.HighestModSeq)
 	default:

@@ -8,7 +8,7 @@ import (
 	"github.com/emersion/go-imap/v2/internal/imapwire"
 )
 
-func (c *Conn) handleCreate(dec *imapwire.Decoder) error {
+func (c *Conn) handleCreate(tag string, dec *imapwire.Decoder) error {
 	var (
 		name    string
 		options imap.CreateOptions
@@ -41,5 +41,19 @@ func (c *Conn) handleCreate(dec *imapwire.Decoder) error {
 	if err := c.checkState(imap.ConnStateAuthenticated); err != nil {
 		return err
 	}
-	return c.session.Create(name, &options)
+	if err := c.session.Create(name, &options); err != nil {
+		return err
+	}
+	// RFC 8474: CREATE の成功応答に MAILBOXID を付ける（gemailclient patch）
+	var code imap.ResponseCode
+	if sess, ok := c.session.(SessionMailboxID); ok {
+		if id, err := sess.MailboxID(name); err == nil && id != "" {
+			code = imap.ResponseCode("MAILBOXID (" + id + ")")
+		}
+	}
+	return c.writeStatusResp(tag, &imap.StatusResponse{
+		Type: imap.StatusResponseTypeOK,
+		Code: code,
+		Text: "CREATE completed",
+	})
 }

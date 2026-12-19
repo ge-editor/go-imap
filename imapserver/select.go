@@ -63,6 +63,16 @@ func (c *Conn) handleSelect(tag string, dec *imapwire.Decoder, readOnly bool) er
 	if err := c.writePermanentFlags(data.PermanentFlags); err != nil {
 		return err
 	}
+	if data.MailboxID != "" { // RFC 8474 (gemailclient patch)
+		err := c.writeStatusResp("", &imap.StatusResponse{
+			Type: imap.StatusResponseTypeOK,
+			Code: imap.ResponseCode("MAILBOXID (" + data.MailboxID + ")"),
+			Text: "Ok",
+		})
+		if err != nil {
+			return err
+		}
+	}
 	if data.List != nil {
 		if err := c.writeList(data.List); err != nil {
 			return err

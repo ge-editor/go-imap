@@ -893,6 +893,14 @@ func (c *Client) readResponseData(typ string) error {
 				if cmd := findPendingCmdByType[*SelectCommand](c); cmd != nil {
 					cmd.data.UIDValidity = uidValidity
 				}
+			case "MAILBOXID": // RFC 8474 (gemailclient patch)
+				var id string
+				if !c.dec.ExpectSP() || !c.dec.ExpectSpecial('(') || !c.dec.ExpectAtom(&id) || !c.dec.ExpectSpecial(')') {
+					return c.dec.Err()
+				}
+				if cmd := findPendingCmdByType[*SelectCommand](c); cmd != nil {
+					cmd.data.MailboxID = id
+				}
 			case "COPYUID":
 				if !c.dec.ExpectSP() {
 					return c.dec.Err()

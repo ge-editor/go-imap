@@ -29,6 +29,8 @@ type SelectData struct {
 
 	HighestModSeq uint64 // requires CONDSTORE
 
+	MailboxID string // requires OBJECTID (gemailclient patch)
+
 	// ReadOnly indicates that the mailbox is read-only.
 	ReadOnly bool
 }
