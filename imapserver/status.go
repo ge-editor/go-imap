@@ -86,6 +86,9 @@ func (c *Conn) writeStatus(data *imap.StatusData, options *imap.StatusOptions) e
 	if options.NumRecent {
 		listEnc.Item().Atom("RECENT").SP().Number(*data.NumRecent)
 	}
+	if options.MailboxID {
+		listEnc.Item().Atom("MAILBOXID").SP().Special('(').Atom(data.MailboxID).Special(')')
+	}
 	listEnc.End()
 
 	return enc.CRLF()
@@ -97,6 +100,8 @@ func readStatusItem(dec *imapwire.Decoder, options *imap.StatusOptions) error {
 		return dec.Err()
 	}
 	switch strings.ToUpper(name) {
+	case "MAILBOXID": // RFC 8474 (gemailclient patch)
+		options.MailboxID = true
 	case "MESSAGES":
 		options.NumMessages = true
 	case "UIDNEXT":

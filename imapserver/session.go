@@ -119,6 +119,15 @@ type SessionUnauthenticate interface {
 	Unauthenticate() error
 }
 
+// SessionMailboxID is an IMAP session which supports OBJECTID (RFC 8474).
+// It is used to return MAILBOXID in the CREATE response. (gemailclient patch)
+type SessionMailboxID interface {
+	Session
+
+	// MailboxID returns the immutable MAILBOXID of a mailbox.
+	MailboxID(mailbox string) (string, error)
+}
+
 // SessionAppendLimit is an IMAP session which has the same APPEND limit for
 // all mailboxes.
 type SessionAppendLimit interface {

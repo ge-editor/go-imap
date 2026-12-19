@@ -38,9 +38,13 @@ func (c *Conn) handleIdle(dec *imapwire.Decoder) error {
 	c.setReadTimeout(idleReadTimeout)
 	line, isPrefix, err := c.br.ReadLine()
 	close(stop)
-	if err == io.EOF {
-		return nil
-	} else if err != nil {
+	if err != nil {
+		// Session.Idle が終わるまで待つ。待たないと、接続を閉じたときの Session.Close と
+		// Session.Idle が同時に走る（データ競合）。(gemailclient patch)
+		<-done
+		if err == io.EOF {
+			return nil
+		}
 		return err
 	} else if isPrefix || string(line) != "DONE" {
 		return newClientBugError("Syntax error: expected DONE to end IDLE command")
